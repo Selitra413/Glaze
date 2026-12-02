@@ -13,6 +13,7 @@ import '../models/studio_agent_codec.dart';
 import '../models/studio_config.dart';
 import '../llm/studio_controller_ontology.dart';
 import '../llm/transport/endpoint_normalizer.dart';
+import '../llm/vector_math.dart';
 import '../utils/platform_paths.dart';
 import '../utils/time_helpers.dart';
 import 'tables.dart';
@@ -38,6 +39,7 @@ part 'migrations/upgrade_v144.dart';
 part 'migrations/upgrade_v145.dart';
 part 'migrations/upgrade_v146.dart';
 part 'migrations/chat_session_previews.dart';
+part 'migrations/upgrade_v148.dart';
 
 @DriftDatabase(
   tables: [
@@ -108,7 +110,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 147;
+  int get schemaVersion => 148;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -152,6 +154,7 @@ class AppDatabase extends _$AppDatabase {
       await _upgradeV145(m, from);
       await _upgradeV146(m, from);
       await _upgradeChatSessionPreviews(m, from);
+      await _upgradeV148(from);
       // v140 and v141 have no step of their own: they bring databases already
       // at the previous version through this pass. v140 restores the indexes
       // and triggers their earlier upgrades missed; v141 replaces the request
